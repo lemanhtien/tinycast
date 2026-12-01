@@ -137,9 +137,9 @@ struct CalcNumberFormat: Equatable, Sendable {
         let groups = parts[0].split(
             omittingEmptySubsequences: false, whereSeparator: isGrouping)
         if groups.count > 1, !Self.isValidGrouping(groups) {
-            // A dotted date's dots are grouping dots here, and no valid grouping has short groups.
-            let isDottedDate = groupingSeparator == "." && parts.count == 1 && groups.count > 2
-            return isDottedDate ? Array(run) : nil
+            // Dots no grouping explains read as English: a dotted date, or the decimal in `17.1`.
+            let readsAsEnglish = groupingSeparator == "." && parts.count == 1
+            return readsAsEnglish ? Array(run) : nil  // Todo(@Tien): `17.100` still reads 17100
         }
         var number = groups.flatMap { $0 }
         if parts.count == 2 {

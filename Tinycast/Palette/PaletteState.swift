@@ -79,6 +79,10 @@ final class PaletteState {
     @ObservationIgnored var onMenuOpenChanged: ((Bool) -> Void)?
     /// A fresh presentation resets a long popover to the row it opens with.
     private(set) var menuPresentationToken = UUID()
+    /// Launcher queries the palette closed on, newest last; memory only, so none reach the disk.
+    @ObservationIgnored private var queryHistory: [String] = []
+    /// The history entry ↑ last put in the field; editing the field ends the walk.
+    @ObservationIgnored private var recalledQuery: (index: Int, text: String)?
 
     func noteVisible(_ visible: Bool) {
         isVisible = visible
@@ -173,6 +177,34 @@ final class PaletteState {
     func rewriteQuery(_ text: String) {
         query = text
         queryRewriteToken = UUID()
+    }
+
+    private static let queryHistoryLimit = 50
+
+    /// Called as the palette hides, so the query being typed can come back with ↑.
+    func recordQueryHistory() {
+        guard mode == .launcher, !query.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        queryHistory.removeAll { $0 == query }
+        queryHistory.append(query)
+        if queryHistory.count > Self.queryHistoryLimit { queryHistory.removeFirst() }
+        recalledQuery = nil
+    }
+
+    /// ↑ from an empty field, or from the entry it last recalled; false when nothing is older.
+    func recallOlderQuery() -> Bool {
+        let start: Int
+        if query.isEmpty {
+            start = queryHistory.count
+        } else if let recalledQuery, recalledQuery.text == query {
+            start = recalledQuery.index
+        } else {
+            return false
+        }
+        guard start > 0 else { return false }
+        let index = start - 1
+        rewriteQuery(queryHistory[index])
+        recalledQuery = (index, queryHistory[index])
+        return true
     }
 
     func preserveSelection() {

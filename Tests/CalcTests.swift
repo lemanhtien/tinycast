@@ -2475,11 +2475,16 @@ struct CalcTests {
 
         // A number with no single reading earns no card rather than a guess
         expectLocalizedNil("1,2,3", italian)
-        expectLocalizedNil("1.5 + 1", italian)
         expectLocalizedNil("1.23,4 + 1", italian)
         expectLocalizedNil("1,234.5 + 1", italian)
-        expectLocalizedNil("12.34 * 2", italian)
-        expectLocalizedNil("1.2345 + 1", italian)
+
+        // A lone dot no grouping explains is the English decimal
+        expectLocalized("1.5 + 1", "2,5", italian)
+        expectLocalized("12.34 * 2", "24,68", italian)
+        expectLocalized("1.2345 + 1", "2,2345", italian)
+        expectLocalized("17.1 + 2,9", "20", italian)
+        expectLocalized("17.1 +", "17,1", italian)
+        expectLocalized("1.234 + 1", "1.235", italian)
 
         // Partial input keeps the card while the next digits are still coming
         expectLocalized("1 + 2,", "3", italian)

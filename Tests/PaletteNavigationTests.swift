@@ -17,6 +17,45 @@ struct PaletteNavigationTests {
         }
     }
 
+    /// ↑ brings back what the palette closed on, newest first, as a shell's history does.
+    static func recallsClosedQueries() {
+        let vm = PaletteState()
+        vm.prepare(mode: .launcher)
+        expect(!vm.recallOlderQuery(), "an empty history has nothing to recall")
+
+        vm.query = "17.1 +"
+        vm.recordQueryHistory()
+        vm.prepare(mode: .launcher)
+        vm.query = "safari"
+        vm.recordQueryHistory()
+        vm.prepare(mode: .launcher)
+        vm.query = "   "
+        vm.recordQueryHistory()
+        vm.push(mode: .clipboard)
+        vm.query = "secret"
+        vm.recordQueryHistory()
+        vm.prepare(mode: .launcher)
+
+        expect(vm.recallOlderQuery() && vm.query == "safari", "↑ recalls the newest query first")
+        expect(vm.recallOlderQuery() && vm.query == "17.1 +", "another ↑ steps older")
+        expect(!vm.recallOlderQuery() && vm.query == "17.1 +", "the oldest entry stays put")
+
+        vm.query = "17.1 + 2"
+        expect(!vm.recallOlderQuery(), "an edited query leaves ↑ to the list")
+
+        vm.recordQueryHistory()
+        vm.prepare(mode: .launcher)
+        expect(vm.recallOlderQuery() && vm.query == "17.1 + 2", "the latest close is the newest")
+        expect(vm.recallOlderQuery() && vm.query == "safari", "and older ones follow it")
+        expect(vm.recallOlderQuery() && vm.query == "17.1 +", "blank and other screens are skipped")
+
+        vm.query = "safari"
+        vm.recordQueryHistory()
+        vm.prepare(mode: .launcher)
+        expect(vm.recallOlderQuery() && vm.query == "safari", "a repeat moves to the newest")
+        expect(vm.recallOlderQuery() && vm.query == "17.1 + 2", "without keeping its old place")
+    }
+
     static func searchingLauncher() -> PaletteState {
         let vm = PaletteState()
         vm.prepare(mode: .launcher)
@@ -26,6 +65,7 @@ struct PaletteNavigationTests {
     }
 
     static func main() {
+        recallsClosedQueries()
         openingDisarmed()
         deliberateMovementArms()
         scrollingDisarms()

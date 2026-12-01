@@ -939,8 +939,9 @@ its answers are re-grouped, so nothing it already answers stops answering:
   spaced canonical comma, so it can never be re-read as grouping. A comma followed by a space cannot
   be a decimal, so `max(2, 3)` still separates.
 - **Grouping must be valid grouping**: one to three digits, then groups of exactly three.
-  `1.234,56` is 1234.56. In Italian `1.5`, `12.34` and `1.2345` are rejected: each is either a
-  mistyped group or an English decimal, and there is no telling which.
+  `1.234,56` is 1234.56. Where the dot groups (Italian, Vietnamese), dots that are not valid
+  grouping and sit before no decimal comma read as English, so `1.5`, `12.34` and `17.1 + 2` answer
+  with the dot as the decimal. A valid group still wins: `1.234` is 1234, never 1.234.
 - **More than one decimal separator is rejected** (`1,2,3`), as is grouping after the decimal
   (`1,234.5`, the English habit in an Italian format).
 - **Dotted dates survive.** Three or more dot-separated parts that are not valid grouping pass

@@ -75,6 +75,12 @@ written to Chat History, and the AI Chat window's sidebar, as soon as it has a m
 an extension's browser sign-in: while `ExtensionManager.isSigningIn`, hiding schedules no reset and a
 re-summon counts as preserved, because a reset would stop the command and cancel its sign-in.
 
+Hiding the launcher also records its query in `PaletteState`'s query history (in memory only, newest
+last, fifty at most, a repeat moved to the newest). ↑ on the launcher's first row, or on the collapsed
+bar, puts the newest entry back in the field, and each further ↑ steps older while the field still
+holds the recalled text; editing it ends the walk, and an empty field starts again from the newest.
+Anywhere below the first row ↑ moves the selection as before.
+
 Each `PaletteMode` maps to one type conforming to `PaletteScreen`, and the protocol is what keeps the
 selection invariant honest: a screen exposes `rows` as its single source of visible order, and the
 palette indexes into it. Adding a mode means adding a conformer, not a branch in `RootPaletteView`.

@@ -562,6 +562,7 @@ struct RootPaletteView: View {
             .onKeyPress(keys: [.upArrow], phases: [.down, .repeat]) { press in
                 if let reorder = movePinnedOrFavorite(-1, modifiers: press.modifiers) { return reorder }
                 if vm.isControlListOpen { return .ignored }
+                if recallOlderQuery(modifiers: press.modifiers) { return .handled }
                 if isCollapsed { return .ignored }
                 if menuOpen {
                     moveMenu(-1)
@@ -1400,6 +1401,15 @@ struct RootPaletteView: View {
         guard count > 0 else { return }
         vm.selection = min(max(selection(count: count) + delta, 0), count - 1)
         scroll = ScrollIntent(kind: .follow)
+    }
+
+    /// Only from the launcher's first row, where ↑ would otherwise go nowhere.
+    private func recallOlderQuery(modifiers: SwiftUI.EventModifiers) -> Bool {
+        guard vm.mode == .launcher, !menuOpen, !vm.isComposing, argumentFocused == nil,
+            modifiers.isDisjoint(with: [.command, .control, .option, .shift]),
+            isCollapsed || selection(in: screen) == 0
+        else { return false }
+        return vm.recallOlderQuery()
     }
 
     private func moveVertically(_ delta: Int) -> KeyPress.Result {
