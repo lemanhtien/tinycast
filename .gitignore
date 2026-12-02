@@ -76,3 +76,4 @@ website/.dev.vars
 
 # A signer's own build settings: identity, team, iCloud entitlements, profile.
 Config/Local.xcconfig
+Config/Fork.xcconfig

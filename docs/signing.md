@@ -42,6 +42,14 @@ security find-identity -p codesigning | grep "Tinycast Self-Signed"
 
 Now local builds (Xcode, VS Code F5, `xcodebuild`) sign with it, and you grant Accessibility once.
 
+## Fork build
+
+`./Scripts/build-fork.sh` builds this fork as `com.tienle.tinycast`, signs it with the Apple
+Development identity named in the gitignored `Config/Fork.xcconfig` (`CODE_SIGN_IDENTITY`,
+`DEVELOPMENT_TEAM`), and installs it as `/Applications/Tinycast Fork.app`, quitting and relaunching
+the running copy. Any bundle id other than upstream's makes `ReleaseChannel` `.development`, so the
+fork never checks for or installs an upstream update. It names no profile, so iCloud Sync is off.
+
 ## 2. The release secrets
 
 Releases read seven secrets from the repo's `release` environment (**Settings → Environments**). The
